@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+
+/*
+ * Arah visual: lembar jawab komputer. Permukaan kertas netral, pilihan berupa bulatan,
+ * hijau untuk terisi, kuning hanya untuk ragu-ragu, merah hanya untuk salah atau bahaya.
+ */
+@theme {
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --color-ink: #18211e;
+  --color-muted: #56625d;
+  --color-line: #d5dcd8;
+  --color-field: #84918b;
+  --color-page: #f1f4f2;
+  --color-sheet: #ffffff;
+  --color-brand: #14513f;
+  --color-brand-deep: #0d3b2e;
+  --color-brand-soft: #e1eee8;
+  --color-doubt: #f0b429;
+  --color-doubt-soft: #fdf3d7;
+  --color-danger: #ac2b1f;
+  --color-danger-soft: #fbe9e6;
+  --radius-control: 6px;
+  --radius-sheet: 10px;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button,
+  summary,
+  select,
+  label:has(input[type="checkbox"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(13 30 24 / 0.5);
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-transparent px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand text-white enabled:hover:bg-brand-deep [a&]:hover:bg-brand-deep;
+  }
+  .btn-plain {
+    @apply border-field bg-sheet text-ink hover:border-ink;
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:brightness-90;
+  }
+  .link {
+    @apply font-semibold text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand;
+  }
+  .sheet {
+    @apply rounded-sheet border border-line bg-sheet;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-control border border-field bg-sheet px-3 py-2 text-base placeholder:text-muted/80 disabled:bg-page;
+  }
+  textarea.input {
+    @apply leading-relaxed;
+  }
+  .soal {
+    @apply leading-relaxed break-words whitespace-pre-line;
+  }
+}
