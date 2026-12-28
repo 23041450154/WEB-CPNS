@@ -22,6 +22,8 @@ export type SectionConfig = {
   passing: number | null;
   correct: number;
   wrong: number;
+  /** Hanya untuk drilling yang dibatasi pada satu sub-bagian. */
+  topic?: string | null;
 };
 
 export type SectionResult = {
@@ -174,6 +176,10 @@ export type DrillState = {
     points: number | null;
   };
 };
+
+export type TopicCount = { bankId: number; kind: BankKind; topic: string; total: number };
+
+export type PublicInfo = Pick<ExamSettings, "skd">;
 
 export type HomeData = {
   settings: ExamSettings;

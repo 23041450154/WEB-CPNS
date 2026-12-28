@@ -1,4 +1,4 @@
-import type { Bank, BankKind, ExamSettings, Option, Question, Tier } from "../types";
+import type { Bank, BankKind, ExamSettings, Option, Question, Tier, TopicCount } from "../types";
 import { all, isDuplicate, one, run, tx } from "./db";
 import { ApiError } from "./errors";
 import type { QuestionInput } from "./schemas";
@@ -41,6 +41,15 @@ export async function getBank(id: number): Promise<Bank> {
   if (!bank) throw new ApiError(404, "Bank soal tidak ditemukan.");
   return bank;
 }
+
+/** Jumlah soal SKD per sub-bagian. */
+export const listTopics = () =>
+  all<TopicCount>(
+    `SELECT b.id AS "bankId", b.kind, q.topic, COUNT(*) AS total
+     FROM questions q JOIN banks b ON b.id = q.bank_id
+     WHERE b.kind <> 'SKB' AND q.deleted_at IS NULL AND q.topic <> ''
+     GROUP BY b.id, b.kind, q.topic`,
+  );
 
 function explainDuplicate(name: string) {
   return (error: unknown): never => {

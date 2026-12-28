@@ -11,6 +11,9 @@ import type { Me } from "@/lib/types";
 
 const MeContext = createContext<Me | null>(null);
 
+/** Null untuk pengunjung yang belum masuk. */
+export const useVisitor = () => useContext(MeContext);
+
 export function useMe(): Me {
   const me = useContext(MeContext);
   if (!me) throw new Error("useMe dipakai di luar AuthGate");
@@ -26,7 +29,7 @@ export function AuthGate({ admin, children }: { admin?: boolean; children: React
   const wrongRole = Boolean(admin && me && me.role !== "admin");
 
   useEffect(() => {
-    if (loggedOut) router.replace(`/?pesan=${encodeURIComponent(error!.message)}`);
+    if (loggedOut) router.replace(`/masuk?pesan=${encodeURIComponent(error!.message)}`);
     else if (wrongRole) router.replace("/beranda");
   }, [loggedOut, wrongRole, error, router]);
 
@@ -37,9 +40,62 @@ export function AuthGate({ admin, children }: { admin?: boolean; children: React
   return <MeContext value={me}>{children}</MeContext>;
 }
 
+const PUBLIC_NAV = [
+  { href: "/", label: "Beranda" },
+  { href: "/materi", label: "Materi" },
+];
+
+/** Halaman yang boleh dibuka tanpa akun. Peserta yang sudah masuk tetap melihat menu lengkapnya. */
+export function PublicShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { data: me } = useApi<Me>("/auth/me");
+  if (me && pathname !== "/") {
+    return (
+      <MeContext value={me}>
+        <Shell area="peserta">{children}</Shell>
+      </MeContext>
+    );
+  }
+  return (
+    <MeContext value={me ?? null}>
+      <div className="min-h-dvh">
+        <header className="border-b border-line bg-sheet">
+          <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center gap-x-2 px-4 sm:gap-x-8 sm:px-6">
+            <Link href="/" className="flex min-h-14 items-center font-bold text-brand">
+              {BRAND}
+            </Link>
+            <nav aria-label="Menu utama" className="order-last -mx-1 flex w-full gap-1 sm:order-none sm:w-auto">
+              {PUBLIC_NAV.map(({ href, label }) => {
+                const current = href === "/" ? pathname === "/" : pathname.startsWith(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={current ? "page" : undefined}
+                    className={`flex min-h-12 items-center border-b-3 px-2 sm:min-h-14 sm:px-3 ${
+                      current ? "border-brand font-bold text-brand" : "border-transparent text-muted hover:text-ink"
+                    }`}
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+            <Link href={me ? "/beranda" : "/masuk"} className="btn btn-plain ml-auto">
+              {me ? "Ke halaman tryout" : "Masuk"}
+            </Link>
+          </div>
+        </header>
+        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">{children}</main>
+      </div>
+    </MeContext>
+  );
+}
+
 const NAV = {
   peserta: [
     { href: "/beranda", label: "Tryout" },
+    { href: "/materi", label: "Materi" },
     { href: "/drilling", label: "Drilling" },
     { href: "/riwayat", label: "Riwayat" },
     { href: "/akun", label: "Akun" },

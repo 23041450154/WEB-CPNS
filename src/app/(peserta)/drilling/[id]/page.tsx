@@ -61,8 +61,8 @@ export default function DrillSessionPage() {
         <div>
           <h1 className="text-xl font-bold">{data.title}</h1>
           <p className="text-sm text-muted tabular-nums">
-            {data.correct} tepat dari {data.answered} dijawab. {data.seen} dari {data.total} soal bank
-            sudah muncul.
+            {data.correct} tepat dari {data.answered} dijawab. {data.seen} dari {data.total} soal sudah
+            muncul.
           </p>
         </div>
         <button type="button" className="btn btn-plain" disabled={action.busy} onClick={finish}>
@@ -71,7 +71,7 @@ export default function DrillSessionPage() {
       </div>
 
       {data.restarted && (
-        <Notice tone="warning">Semua soal di bank ini sudah pernah muncul. Putaran baru dimulai.</Notice>
+        <Notice tone="warning">Semua soal di latihan ini sudah pernah muncul. Putaran baru dimulai.</Notice>
       )}
 
       <div ref={top} tabIndex={-1} className="sheet space-y-5 p-4 outline-none sm:p-6">

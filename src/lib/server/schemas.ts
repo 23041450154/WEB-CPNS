@@ -2,7 +2,16 @@ import { z } from "zod";
 import { FEATURE_KEYS } from "../types";
 import { MAX_TKP_POINTS } from "../scoring";
 
-export const email = z.email("Format email tidak valid.").trim().toLowerCase();
+/** Pengenal login: email, atau username seperti "admin". */
+export const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(200, "Email atau username terlalu panjang.")
+  .refine(
+    (value) => /^[a-z0-9._-]{3,50}$/.test(value) || z.email().safeParse(value).success,
+    "Isi email yang valid atau username (minimal 3 karakter, tanpa spasi).",
+  );
 export const password = z
   .string()
   .min(8, "Kata sandi minimal 8 karakter.")

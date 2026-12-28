@@ -106,7 +106,7 @@ export async function login(email: string, password: string) {
   const valid = await verifyPassword(password, row?.password_hash ?? DUMMY_HASH);
   if (!row || !valid) {
     recordFailure(email);
-    throw new ApiError(401, "Email atau kata sandi salah.");
+    throw new ApiError(401, "Email, username, atau kata sandi salah.");
   }
   failures.delete(email);
   const reason = blockedReason(row);

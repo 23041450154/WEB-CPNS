@@ -34,3 +34,7 @@ next-env.d.ts
 
 # Database PostgreSQL lokal dan gambar soal
 /data/
+
+# Bank soal dan kuncinya. Repo ini publik, jadi jangan ikut di-commit.
+/scripts/soal/
+/scripts/isi-soal.mts

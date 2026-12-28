@@ -42,12 +42,13 @@ export function LoginForm() {
       ) : (
         message && <Notice tone="warning">{message}</Notice>
       )}
-      <Field label="Email">
+      <Field label="Email atau username">
         {(id) => (
           <input
             id={id}
             className="input"
-            type="email"
+            type="text"
+            autoCapitalize="none"
             autoComplete="username"
             required
             value={email}

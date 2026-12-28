@@ -361,7 +361,7 @@ async function drillSection(bank: Bank): Promise<SectionConfig> {
 async function appendDrillItem(row: AttemptRow): Promise<boolean> {
   const [section] = row.sections;
   try {
-    const { ids, restarted } = await drawQuestions(row.user_id, section.bankId, 1);
+    const { ids, restarted } = await drawQuestions(row.user_id, section.bankId, 1, section.topic);
     await run(
       `INSERT INTO attempt_items (attempt_id, no, section, question_id)
        SELECT $1::uuid, COALESCE(MAX(no), 0) + 1, $2::text, $3::int
@@ -373,7 +373,7 @@ async function appendDrillItem(row: AttemptRow): Promise<boolean> {
     return restarted;
   } catch (error) {
     if (!(error instanceof BankTooSmallError)) throw error;
-    throw new ApiError(409, "Bank soal ini masih kosong.");
+    throw new ApiError(409, section.topic ? "Sub-bagian ini belum punya soal." : "Bank soal ini masih kosong.");
   }
 }
 
@@ -395,9 +395,10 @@ async function drillState(row: AttemptRow, restarted = false): Promise<DrillStat
   const progress = await one<{ total: number; seen: number }>(
     `SELECT COUNT(*) AS total, COUNT(s.question_id) AS seen FROM questions q
      LEFT JOIN seen s ON s.question_id = q.id AND s.user_id = $1
-     WHERE q.bank_id = $2 AND q.deleted_at IS NULL`,
+     WHERE q.bank_id = $2 AND q.deleted_at IS NULL AND ($3::text IS NULL OR q.topic = $3)`,
     row.user_id,
     section.bankId,
+    section.topic ?? null,
   );
   const last = await lastItem(row.id);
   const revealed = last.choice !== null;
@@ -428,15 +429,21 @@ function assertDrillAccess(user: SessionUser, bank: Bank) {
   assertBankAccess(user, bank);
 }
 
-export async function startDrill(user: SessionUser, bankId: number): Promise<string> {
+export async function startDrill(
+  user: SessionUser,
+  bankId: number,
+  topic: string | null = null,
+): Promise<string> {
   const bank = await getBank(bankId);
   assertDrillAccess(user, bank);
   return tx(async () => {
     await lockUser(user.id);
     const open = await one<{ id: string }>(
-      "SELECT id FROM attempts WHERE user_id = $1 AND mode = 'drill' AND bank_id = $2 AND finished_at IS NULL",
+      `SELECT id FROM attempts WHERE user_id = $1 AND mode = 'drill' AND bank_id = $2
+       AND finished_at IS NULL AND sections->0->>'topic' IS NOT DISTINCT FROM $3::text`,
       user.id,
       bankId,
+      topic,
     );
     if (open) return open.id;
 
@@ -448,8 +455,8 @@ export async function startDrill(user: SessionUser, bankId: number): Promise<str
       user.id,
       bank.kind === "SKB" ? "SKB" : "SKD",
       bankId,
-      `Drilling ${bank.kind === "SKB" ? `SKB ${bank.name}` : bank.kind}`,
-      JSON.stringify([await drillSection(bank)]),
+      `Drilling ${bank.kind === "SKB" ? `SKB ${bank.name}` : bank.kind}${topic ? `: ${topic}` : ""}`,
+      JSON.stringify([{ ...(await drillSection(bank)), topic }]),
       Date.now(),
     );
     await appendDrillItem(await findAttempt(id, user.id));

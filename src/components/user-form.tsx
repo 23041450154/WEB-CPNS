@@ -111,8 +111,8 @@ export function UserForm({
           <Field label="Nama">
             {(id) => <input id={id} className="input" required maxLength={100} value={form.name} onChange={(e) => set({ name: e.target.value })} />}
           </Field>
-          <Field label="Email">
-            {(id) => <input id={id} className="input" type="email" required value={form.email} onChange={(e) => set({ email: e.target.value })} />}
+          <Field label="Email atau username">
+            {(id) => <input id={id} className="input" type="text" autoCapitalize="none" required value={form.email} onChange={(e) => set({ email: e.target.value })} />}
           </Field>
           <Field
             label={user ? "Kata sandi baru" : "Kata sandi"}

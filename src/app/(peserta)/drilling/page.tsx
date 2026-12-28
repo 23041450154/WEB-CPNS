@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMe } from "@/components/shell";
@@ -72,6 +73,13 @@ export default function DrillPage() {
         <p className="mt-2 text-muted">
           Tanpa batas waktu. Begitu kamu memilih jawaban, kunci dan pembahasannya langsung terbuka.
           Drilling yang belum diakhiri akan dilanjutkan dari soal terakhir.
+        </p>
+        <p className="mt-2 text-muted">
+          Ingin fokus pada satu sub-bagian, misalnya silogisme?{" "}
+          <Link href="/materi" className="link">
+            Pilih dari halaman Materi
+          </Link>
+          .
         </p>
       </div>
       {start.error && <Notice tone="error">{start.error}</Notice>}

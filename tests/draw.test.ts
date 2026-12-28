@@ -114,3 +114,35 @@ test("transaksi yang gagal tidak meninggalkan perubahan", async () => {
   const seen = await one<{ n: number }>("SELECT COUNT(*) AS n FROM seen WHERE user_id = $1", user);
   assert.equal(seen!.n, 0);
 });
+
+test("drilling per sub-bagian hanya mengambil dan mengulang soal sub-bagian itu", async () => {
+  const { id: user } = (await one<{ id: number }>(
+    `INSERT INTO users (name, email, password_hash, role, tier_id, created_at)
+     VALUES ('Topik', 'topik@contoh.id', 'x', 'user', 3, 0) RETURNING id`,
+  ))!;
+  const { id: bank } = (await one<{ id: number }>(
+    "INSERT INTO banks (kind, name) VALUES ('SKB', 'Uji topik') RETURNING id",
+  ))!;
+  const ids: Record<string, number[]> = { A: [], B: [] };
+  for (const topic of ["A", "A", "B", "B", "B"]) {
+    const row = await one<{ id: number }>(
+      "INSERT INTO questions (bank_id, topic, text, options, created_at) VALUES ($1, $2, 'x', '[]', 0) RETURNING id",
+      bank,
+      topic,
+    );
+    ids[topic].push(row!.id);
+  }
+  const take = (topic: string) => tx(() => drawQuestions(user, bank, 1, topic));
+  await take("B");
+  const first = [await take("A"), await take("A")];
+  assert.deepEqual(first.flatMap((d) => d.ids).sort(), ids.A.sort());
+  const again = await take("A");
+  assert.equal(again.restarted, true);
+  assert.ok(ids.A.includes(again.ids[0]));
+  const seen = await one<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM seen WHERE user_id = $1 AND question_id = ANY($2::int[])",
+    user,
+    ids.B,
+  );
+  assert.equal(seen!.n, 1);
+});
